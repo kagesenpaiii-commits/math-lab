@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="mn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Математикийн Сонин Сайхан | Интерактив Лаборатори</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            accent: {
+              400: '#2dd4bf',
+              500: '#14b8a6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    /* 3D Flip Card */
+    .flip-card {
+      perspective: 1000px;
+      min-height: 230px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 230px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Background Animated Canvas -->
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-35 dark:opacity-25 z-0"></canvas>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 glass-card">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-teal-400 flex items-center justify-center text-white font-extrabold shadow-md shadow-indigo-500/20">
+          ∑
+        </span>
+        <span>Математикийн <span class="text-indigo-600 dark:text-indigo-400">Сонин Сайхан</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#fibonacci" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Алтан Харьцаа</a>
+        <a href="#pi-sim" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">π Симуляц</a>
+        <a href="#fractal" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Фрактал</a>
+        <a href="#facts" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Баримт &amp; Парадокс</a>
+      </nav>
+
+      <button id="themeToggle" type="button" aria-label="Өнгөний горим солих"
+        class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 hover:border-indigo-400 transition flex items-center gap-2">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Цайвар</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+
+    <!-- Hero Section -->
+    <section class="pt-14 pb-16 text-center max-w-3xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 mb-6">
+        <span>✦</span> Хичээлийн харааны хэрэглэгдэхүүн &amp; Интерактив туршилт
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+        Тоонуудын цаадах <span class="bg-gradient-to-r from-indigo-500 via-purple-500 to-teal-400 bg-clip-text text-transparent">гоо үзэсгэлэн</span> ба зүй тогтол
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
+        Математик бол зөвхөн томьёо, бодлого биш—энэ бол байгалийн хэл, хэмнэл, тэгш хэм болон гайхалтай парадоксуудын ертөнц. Доорх интерактив симуляцуудаар өөрөө туршиж үзээрэй.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#fibonacci" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+          Туршилтууд руу орох
+        </a>
+        <a href="#facts" class="px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-900 font-semibold text-sm transition">
+          Сонирхолтой баримтууд
+        </a>
+      </div>
+    </section>
+
+    <!-- 1. Fibonacci & Golden Ratio -->
+    <section id="fibonacci" class="mb-20 scroll-mt-24">
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/80 glass-card p-6 sm:p-8 shadow-xl shadow-slate-900/5">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">01 • Дараалал ба Геометр</span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Фибоначчийн дараалал ба Алтан харьцаа (φ)</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Зэргэлдээ хоёр гишүүний харьцаа гишүүдийн тоо өсөх тусам $\varphi \approx 1.6180339...$ руу хэрхэн ойртож буйг ажиглаарай.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-100 dark:bg-slate-800/90 px-4 py-2.5 rounded-2xl">
+            <label for="fibCount" class="text-xs font-semibold whitespace-nowrap">Гишүүн (n): <span id="fibCountVal" class="text-indigo-500 font-bold">8</span></label>
+            <input id="fibCount" type="range" min="3" max="12" value="8" class="w-28 accent-indigo-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <canvas id="spiralCanvas" width="420" height="320" class="w-full max-w-[420px] rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></canvas>
+            <div class="mt-3 flex flex-wrap gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <span>Сүүлийн харьцаа: <strong id="fibRatio" class="text-slate-800 dark:text-slate-200 font-mono">1.625000</strong></span>
+              <span>Алтан харьцаа (φ): <strong class="text-teal-500 font-mono">1.618034</strong></span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Үүссэн Фибоначчийн тоонууд:</div>
+              <div id="fibSequence" class="flex flex-wrap gap-2 font-mono text-sm"></div>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Нарсны боргоцой, наранцэцгийн үрийн байрлал, дунгийн хуяг зэрэг олон байгалийн бүтцэд Фибоначчийн тоонууд болон алтан өнцөг ($\approx 137.5^\circ$) ажиглагддаг нь гэрэл болон орон зайг хамгийн үр ашигтай хуваарилах байгалийн шийдэл юм.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Pi Monte Carlo Simulation -->
+    <section id="pi-sim" class="mb-20 scroll-mt-24">
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/80 glass-card p-6 sm:p-8 shadow-xl shadow-slate-900/5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-500">02 • Магадлал ба Симуляц</span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Монте-Карло аргаар $\pi$ тоог олох нь</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              $1\times 1$ талбайтай квадрат дотор санамсаргүй цэгүүд шидэж, $r = 1$ радиустай тойргийн $1/4$ хэсэгт унасан цэгийн эзлэх хувиар $\pi \approx 4 \cdot \frac{N_{\text{тойрог}}}{N_{\text{нийт}}}$ гэж тооцоолно.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="add100Btn" type="button" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-xs transition">+100 цэг</button>
+            <button id="togglePiAutoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition">Автомат (Асаах)</button>
+            <button id="resetPiBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs transition">Цэвэрлэх</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-5 flex justify-center">
+            <canvas id="piCanvas" width="300" height="300" class="w-full max-w-[300px] aspect-square rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></canvas>
+          </div>
+
+          <div class="md:col-span-7 grid grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">Тооцоолсон $\pi$</div>
+              <div id="piEstimate" class="text-2xl sm:text-3xl font-extrabold font-mono text-teal-500 mt-1">0.00000</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">Жинхэнэ $\pi$ утга</div>
+              <div class="text-2xl sm:text-3xl font-extrabold font-mono text-indigo-500 mt-1">3.14159</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">Нийт цэг ($N$)</div>
+              <div id="piTotal" class="text-xl font-bold font-mono mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-xs text-slate-500 dark:text-slate-400">Зөрүү (|π̂ - π|)</div>
+              <div id="piError" class="text-xl font-bold font-mono text-amber-500 mt-1">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Fractal Tree -->
+    <section id="fractal" class="mb-20 scroll-mt-24">
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/80 glass-card p-6 sm:p-8 shadow-xl shadow-slate-900/5">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-500">03 • Рекурс ба Өөртэйгөө төсөөт чанар</span>
+          <h2 class="text-2xl sm:text-3xl font-bold mt-1">Фрактал модны геометр</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Энгийн дүрмийг олон давтан хэрэглэхэд хэрхэн нарийн бүтэцтэй "мод" үүсэж байгааг өнцөг болон гүнийг өөрчлөн хараарай.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 flex justify-center">
+            <canvas id="fractalCanvas" width="520" height="360" class="w-full max-w-[520px] rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"></canvas>
+          </div>
+          <div class="lg:col-span-5 space-y-5">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Салаалах өнцөг</span>
+                <span id="angleVal" class="font-mono text-indigo-500">25°</span>
+              </div>
+              <input id="angleSlider" type="range" min="5" max="65" value="25" class="w-full accent-indigo-500 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Давталтын гүн (Recursion)</span>
+                <span id="depthVal" class="font-mono text-indigo-500">9</span>
+              </div>
+              <input id="depthSlider" type="range" min="2" max="11" value="9" class="w-full accent-indigo-500 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Мөчир уртасах харьцаа</span>
+                <span id="scaleVal" class="font-mono text-indigo-500">0.72</span>
+              </div>
+              <input id="scaleSlider" type="range" min="0.55" max="0.80" step="0.01" value="0.72" class="w-full accent-indigo-500 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Facts & Birthday Paradox -->
+    <section id="facts" class="scroll-mt-24">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">04 • Сонирхолтой баримтууд ба Парадокс</span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-1">Картаа дарж учрыг нь нээгээрэй</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <!-- Card 1 -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm">
+              <span class="text-xs font-bold text-indigo-500 uppercase">Тэг тооны түүх</span>
+              <h3 class="text-xl font-bold">“Хоосон”-оос хүчирхэг зэвсэг хүртэл</h3>
+              <p class="text-xs text-slate-400">Хариултыг харах бол дарна уу ↻</p>
+            </div>
+            <div class="flip-card-back rounded-2xl p-6 bg-gradient-to-br from-indigo-600 to-indigo-800 text-white flex flex-col justify-center">
+              <p class="text-sm leading-relaxed">
+                Эртний Энэтхэгт <strong>0 (Шуня)</strong>-г бие даасан тоо ба орон заагч болгон хөгжүүлсэн нь байрны тогтолцоо, алгебр, цаашлаад хоёртын систем (0 ба 1) буюу орчин үеийн компьютерийн суурь болсон юм.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm">
+              <span class="text-xs font-bold text-teal-500 uppercase">Топологи</span>
+              <h3 class="text-xl font-bold">Кофены аяга ба Бууз/Цагираг</h3>
+              <p class="text-xs text-slate-400">Хариултыг харах бол дарна уу ↻</p>
+            </div>
+            <div class="flip-card-back rounded-2xl p-6 bg-gradient-to-br from-teal-600 to-emerald-800 text-white flex flex-col justify-center">
+              <p class="text-sm leading-relaxed">
+                Топологид дүрсийг урахгүй, наалдуулахгүйгээр сунгаж нугалж болно. Нэг бариултай кофены аяга болон нэг нүхтэй цагираг (тор) нь яг <strong>нэг нүхтэй (genus = 1)</strong> тул топологийн хувьд эквивалент юм!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front rounded-2xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm">
+              <span class="text-xs font-bold text-purple-500 uppercase">Төгсгөлгүй чанар</span>
+              <h3 class="text-xl font-bold">Зарим төгсгөлгүй нөгөөгөөсөө том</h3>
+              <p class="text-xs text-slate-400">Хариултыг харах бол дарна уу ↻</p>
+            </div>
+            <div class="flip-card-back rounded-2xl p-6 bg-gradient-to-br from-purple-600 to-fuchsia-800 text-white flex flex-col justify-center">
+              <p class="text-sm leading-relaxed">
+                Георг Кантор натурал тоонуудын олонлог ($\mathbb{N}$) болон бодит тоонуудын олонлог ($\mathbb{R}$)-ийн "хэмжээ" (кардинал чанар) ялгаатай болохыг баталсан. Бодит тоонууд нь тоологдох төгсгөлгүйгээс эрс олон байдаг.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Birthday Paradox Calculator -->
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/80 glass-card p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-xl">
+            <h3 class="text-xl font-bold">Төрсөн өдрийн парадокс тооцоолуур</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              365 хоногтой жилд ердөө <strong>23 хүн</strong> цугларахад дор хаяж хоёр хүний төрсөн өдөр давхцах магадлал <strong>50%-иас давдаг</strong>. Хүний тоог хөдөлгөж шалгаарай:
+            </p>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="text-sm font-semibold">Хүний тоо: <strong id="peopleCountLabel" class="text-indigo-500 font-mono text-base">23</strong></span>
+            <input id="peopleSlider" type="range" min="2" max="70" value="23" class="w-40 accent-indigo-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <div class="flex justify-between text-sm font-semibold mb-2">
+            <span>Давхцах магадлал:</span>
+            <span id="birthdayProbText" class="font-mono text-indigo-600 dark:text-indigo-400 text-lg">50.73%</span>
+          </div>
+          <div class="w-full h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="birthdayBar" class="h-full bg-gradient-to-r from-indigo-500 to-teal-400 transition-all duration-200" style="width: 50.73%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 border-t border-slate-200 dark:border-slate-800 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+    Математикийн Сонин Сайхан • Хичээлийн болон бие даан судлах интерактив хуудас
+  </footer>
+
+  <script>
+    // 1. Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    const htmlEl = document.documentElement;
+
+    function syncThemeUI() {
+      const isDark = htmlEl.classList.contains('dark');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      themeLabel.textContent = isDark ? 'Цайвар' : 'Харанхуй';
+    }
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      syncThemeUI();
+      drawSpiral();
+      drawFractal();
+      drawPiCanvas();
+    });
+    syncThemeUI();
+
+    // 2. Background Floating Math Symbols Canvas
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const symbols = ['π', '∑', '∞', 'φ', '√', 'Δ', 'θ', '∫', '≈', 'λ'];
+    let particles = [];
+
+    function initBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      const count = Math.min(36, Math.floor((bgCanvas.width * bgCanvas.height) / 35000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        size: 16 + Math.random() * 18,
+        sym: symbols[Math.floor(Math.random() * symbols.length)],
+        rot: (Math.random() - 0.5) * 0.4
+      }));
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      const isDark = htmlEl.classList.contains('dark');
+      bgCtx.fillStyle = isDark ? '#94a3b8' : '#475569';
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -30) p.x = bgCanvas.width + 30;
+        if (p.x > bgCanvas.width + 30) p.x = -30;
+        if (p.y < -30) p.y = bgCanvas.height + 30;
+        if (p.y > bgCanvas.height + 30) p.y = -30;
+
+        bgCtx.save();
+        bgCtx.translate(p.x, p.y);
+        bgCtx.rotate(p.rot);
+        bgCtx.font = `${p.size}px Inter, sans-serif`;
+        bgCtx.fillText(p.sym, 0, 0);
+        bgCtx.restore();
+      }
+      requestAnimationFrame(animateBg);
+    }
+    window.addEventListener('resize', initBg);
+    initBg();
+    animateBg();
+
+    // 3. Fibonacci & Golden Spiral
+    const fibCountInput = document.getElementById('fibCount');
+    const fibCountVal = document.getElementById('fibCountVal');
+    const fibSequenceEl = document.getElementById('fibSequence');
+    const fibRatioEl = document.getElementById('fibRatio');
+    const spiralCanvas = document.getElementById('spiralCanvas');
+    const sCtx = spiralCanvas.getContext('2d');
+
+    function getFibs(n) {
+      const arr = [1, 1];
+      while (arr.length < n) {
+        arr.push(arr[arr.length - 1] + arr[arr.length - 2]);
+      }
+      return arr.slice(0, n);
+    }
+
+    function drawSpiral() {
+      const n = parseInt(fibCountInput.value, 10);
+      fibCountVal.textContent = n;
+      const fibs = getFibs(n);
+
+      fibSequenceEl.innerHTML = fibs.map((num, idx) =>
+        `<span class="px-2.5 py-1 rounded-lg ${idx === fibs.length - 1 ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200'}">${num}</span>`
+      ).join('');
+
+      if (fibs.length >= 2) {
+        const ratio = fibs[fibs.length - 1] / fibs[fibs.length - 2];
+        fibRatioEl.textContent = ratio.toFixed(6);
+      }
+
+      sCtx.clearRect(0, 0, spiralCanvas.width, spiralCanvas.height);
+      const isDark = htmlEl.classList.contains('dark');
+
+      // Draw stylized golden angle phyllotaxis dots + spiral curve
+      const cx = spiralCanvas.width / 2;
+      const cy = spiralCanvas.height / 2;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~137.508 deg
+      const totalDots = n * 28;
+      const maxRadius = Math.min(cx, cy) - 24;
+
+      for (let i = 1; i <= totalDots; i++) {
+        const r = maxRadius * Math.sqrt(i / totalDots);
+        const theta = i * goldenAngle;
+        const x = cx + r * Math.cos(theta);
+        const y = cy + r * Math.sin(theta);
+
+        sCtx.beginPath();
+        sCtx.arc(x, y, 2.2 + (i / totalDots) * 2.5, 0, Math.PI * 2);
+        sCtx.fillStyle = i % 2 === 0
+          ? (isDark ? '#818cf8' : '#4f46e5')
+          : (isDark ? '#2dd4bf' : '#0d9488');
+        sCtx.fill();
+      }
+    }
+    fibCountInput.addEventListener('input', drawSpiral);
+    drawSpiral();
+
+    // 4. Monte Carlo Pi Simulation
+    const piCanvas = document.getElementById('piCanvas');
+    const pCtx = piCanvas.getContext('2d');
+    const piEstimateEl = document.getElementById('piEstimate');
+    const piTotalEl = document.getElementById('piTotal');
+    const piErrorEl = document.getElementById('piError');
+    const add100Btn = document.getElementById('add100Btn');
+    const togglePiAutoBtn = document.getElementById('togglePiAutoBtn');
+    const resetPiBtn = document.getElementById('resetPiBtn');
+
+    let points = [];
+    let insideCount = 0;
+    let piAutoTimer = null;
+
+    function addPoints(count) {
+      for (let i = 0; i < count; i++) {
+        const x = Math.random();
+        const y = Math.random();
+        const inside = (x * x + y * y) <= 1;
+        if (inside) insideCount++;
+        points.push({ x, y, inside });
+      }
+      updatePiStats();
+      drawPiCanvas();
+    }
+
+    function updatePiStats() {
+      const total = points.length;
+      piTotalEl.textContent = total.toLocaleString();
+      if (total === 0) {
+        piEstimateEl.textContent = '0.00000';
+        piErrorEl.textContent = '—';
+        return;
+      }
+      const est = 4 * (insideCount / total);
+      piEstimateEl.textContent = est.toFixed(5);
+      piErrorEl.textContent = Math.abs(est - Math.PI).toFixed(5);
+    }
+
+    function drawPiCanvas() {
+      const size = piCanvas.width;
+      const pad = 14;
+      const box = size - pad * 2;
+      const isDark = htmlEl.classList.contains('dark');
+
+      pCtx.clearRect(0, 0, size, size);
+      pCtx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+      pCtx.lineWidth = 2;
+      pCtx.strokeRect(pad, pad, box, box);
+
+      // Quarter circle arc
+      pCtx.beginPath();
+      pCtx.moveTo(pad, pad + box);
+      pCtx.arc(pad, pad + box, box, -Math.PI / 2, 0);
+      pCtx.strokeStyle = '#14b8a6';
+      pCtx.lineWidth = 2.5;
+      pCtx.stroke();
+
+      for (const pt of points) {
+        const px = pad + pt.x * box;
+        const py = pad + (1 - pt.y) * box;
+        pCtx.fillStyle = pt.inside ? '#14b8a6' : '#f43f5e';
+        pCtx.fillRect(px - 1.5, py - 1.5, 3, 3);
+      }
+    }
+
+    add100Btn.addEventListener('click', () => addPoints(100));
+    resetPiBtn.addEventListener('click', () => {
+      points = [];
+      insideCount = 0;
+      updatePiStats();
+      drawPiCanvas();
+    });
+    togglePiAutoBtn.addEventListener('click', () => {
+      if (piAutoTimer) {
+        clearInterval(piAutoTimer);
+        piAutoTimer = null;
+        togglePiAutoBtn.textContent = 'Автомат (Асаах)';
+      } else {
+        piAutoTimer = setInterval(() => addPoints(25), 80);
+        togglePiAutoBtn.textContent = 'Зогсоох';
+      }
+    });
+    drawPiCanvas();
+
+    // 5. Fractal Tree
+    const fractalCanvas = document.getElementById('fractalCanvas');
+    const fCtx = fractalCanvas.getContext('2d');
+    const angleSlider = document.getElementById('angleSlider');
+    const depthSlider = document.getElementById('depthSlider');
+    const scaleSlider = document.getElementById('scaleSlider');
+    const angleVal = document.getElementById('angleVal');
+    const depthVal = document.getElementById('depthVal');
+    const scaleVal = document.getElementById('scaleVal');
+
+    function drawBranch(x, y, len, angleDeg, depth, maxDepth, scale) {
+      if (depth === 0) return;
+      const rad = (angleDeg * Math.PI) / 180;
+      const x2 = x + len * Math.cos(rad);
+      const y2 = y + len * Math.sin(rad);
+
+      const ratio = depth / maxDepth;
+      fCtx.beginPath();
+      fCtx.moveTo(x, y);
+      fCtx.lineTo(x2, y2);
+      fCtx.lineWidth = Math.max(1, ratio * 7);
+      fCtx.strokeStyle = ratio > 0.45 ? '#6366f1' : '#2dd4bf';
+      fCtx.stroke();
+
+      const spread = parseFloat(angleSlider.value);
+      drawBranch(x2, y2, len * scale, angleDeg - spread, depth - 1, maxDepth, scale);
+      drawBranch(x2, y2, len * scale, angleDeg + spread, depth - 1, maxDepth, scale);
+    }
+
+    function drawFractal() {
+      const depth = parseInt(depthSlider.value, 10);
+      const scale = parseFloat(scaleSlider.value);
+      angleVal.textContent = `${angleSlider.value}°`;
+      depthVal.textContent = depth;
+      scaleVal.textContent = scale.toFixed(2);
+
+      fCtx.clearRect(0, 0, fractalCanvas.width, fractalCanvas.height);
+      const startX = fractalCanvas.width / 2;
+      const startY = fractalCanvas.height - 24;
+      drawBranch(startX, startY, 82, -90, depth, depth, scale);
+    }
+
+    [angleSlider, depthSlider, scaleSlider].forEach(el => el.addEventListener('input', drawFractal));
+    drawFractal();
+
+    // 6. Birthday Paradox
+    const peopleSlider = document.getElementById('peopleSlider');
+    const peopleCountLabel = document.getElementById('peopleCountLabel');
+    const birthdayProbText = document.getElementById('birthdayProbText');
+    const birthdayBar = document.getElementById('birthdayBar');
+
+    function updateBirthdayParadox() {
+      const n = parseInt(peopleSlider.value, 10);
+      peopleCountLabel.textContent = n;
+      let noneShared = 1;
+      for (let i = 0; i < n; i++) {
+        noneShared *= (365 - i) / 365;
+      }
+      const prob = (1 - noneShared) * 100;
+      birthdayProbText.textContent = `${prob.toFixed(2)}%`;
+      birthdayBar.style.width = `${Math.min(100, prob)}%`;
+    }
+    peopleSlider.addEventListener('input', updateBirthdayParadox);
+    updateBirthdayParadox();
+  </script>
+</body>
+</html>
